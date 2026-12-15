@@ -26,8 +26,8 @@ fn main() {
 
     for arg in args {
         let path = Path::new(&arg);
-        if let Err(e) = touch(path) {
-            eprintln!("touch: cannot touch '{}': {}", arg, e);
+        if let Err(e) = remove(path) {
+            eprintln!("remove: cannot remove '{}': {}", arg, e);
         }
     }
 }
