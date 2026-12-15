@@ -10,9 +10,10 @@ fn remove(path: &Path) -> io::Result<()> {
 
     if path.is_dir() {
         fs::remove_dir(path)?;
+    } else {
+        fs::remove_file(path)?;
     }
 
-    fs::remove_file(path)?;
     Ok(())
 }
 
