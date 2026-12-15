@@ -1,11 +1,12 @@
 use std::env;
 use std::fs;
 use std::io;
+use std::io::Error;
 use std::path::Path;
 
 fn remove(path: &Path) -> io::Result<()> {
     if !path.exists() {
-        eprintln!("No such file or directory exists.");
+        return Err(Error::new(io::ErrorKind::NotFound, "No such file or directory"));
     }
 
     if path.is_dir() {
@@ -21,7 +22,7 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
 
     if args.is_empty() {
-        eprintln!("touch: missing file operand");
+        eprintln!("remove: missing file operand");
         std::process::exit(1);
     }
 
