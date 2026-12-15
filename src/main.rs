@@ -4,13 +4,17 @@ use std::io;
 use std::io::Error;
 use std::path::Path;
 
-fn remove(path: &Path) -> io::Result<()> {
+fn remove(path: &Path, recursive: bool) -> io::Result<()> {
     if !path.exists() {
         return Err(Error::new(io::ErrorKind::NotFound, "No such file or directory"));
     }
 
     if path.is_dir() {
-        fs::remove_dir(path)?;
+        if recursive {
+            fs::remove_dir_all(path)?;
+        } else {
+            fs::remove_dir(path)?;
+        }
     } else {
         fs::remove_file(path)?;
     }
@@ -21,15 +25,29 @@ fn remove(path: &Path) -> io::Result<()> {
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
 
-    if args.is_empty() {
+    let mut recursive = false;
+    let mut targets: Vec<String> = Vec::new();
+
+    for arg in args {
+        if arg == "-r" || arg == "--recursive" {
+            recursive = true;
+        } else if arg.starts_with('-') {
+            eprintln!("No such flags");
+            std::process::exit(1);
+        } else {
+            targets.push(arg);
+        }
+    }
+
+    if targets.is_empty() {
         eprintln!("remove: missing file operand");
         std::process::exit(1);
     }
 
-    for arg in args {
-        let path = Path::new(&arg);
-        if let Err(e) = remove(path) {
-            eprintln!("remove: cannot remove '{}': {}", arg, e);
+    for target in targets {
+        let path = Path::new(&target);
+        if let Err(e) = remove(path, recursive) {
+            eprintln!("remove: cannot remove '{}': {}", target, e);
         }
     }
 }
